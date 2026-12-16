@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Инфоцентр — ЧПК</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 24px -4px rgba(15, 23, 42, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: background 0.3s ease;
+    }
+
+    .status-dot.ok { background: #10b981; }
+    .status-dot.warn { background: #f59e0b; }
+    .status-dot.err { background: #ef4444; }
+
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-refresh:hover {
+      background: var(--surface-subtle);
+      transform: rotate(30deg);
+    }
+
+    .btn-refresh:active {
+      transform: rotate(180deg);
+    }
+
+    /* Navigation Tabs */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 960px) {
+      .nav-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .nav-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .nav-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-md);
+    }
+
+    .nav-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    /* Section Container */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .section-title-group h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .links-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chip-link:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 540px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .pie-layout {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .pie-svg {
+      width: 240px;
+      height: 240px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      .pie-svg {
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+      }
+    }
+
+    .legend {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14.5px;
+    }
+
+    .legend-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .legend-num {
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    /* Tables */
+    .tables-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 520px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-align: left;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--surface-subtle);
+      color: var(--text-main);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.summary-row {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill-metric {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-metric.good {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .pill-metric.mid {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius-lg);
+      height: 160px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="header-title">Инфоцентр ЧПК</h1>
+      <div class="header-actions">
+        <div class="status-indicator">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Загрузка</span>
+        </div>
+        <button class="btn-refresh" id="refreshBtn" type="button" title="Обновить данные" aria-label="Обновить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-grid" id="sqdcmNav"></nav>
+    <div id="globalAlerts"></div>
+    <main id="contentArea">
+      <div class="skeleton"></div>
+    </main>
+  </div>
+
+  <script>
+    const DATA_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzja5sIdVIzvkBmxyv7lsQ2yo5mPbGBVrLpZ8b-ZRyn76SblkhMToCcDT6-yuFE-cyG/exec';
+    const VACANT_URL = 'https://chpkol.ru/sveden/vacant/';
+
+    const PALETTE = [
+      '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4',
+      '#8b5cf6', '#f97316', '#14b8a6', '#ec4899', '#6366f1'
+    ];
+
+    const state = {
+      payload: null,
+      activeSectionId: 'Q'
+    };
+
+    const navEl = document.getElementById('sqdcmNav');
+    const alertsEl = document.getElementById('globalAlerts');
+    const contentEl = document.getElementById('contentArea');
+    const statusDotEl = document.getElementById('statusDot');
+    const statusTextEl = document.getElementById('statusText');
+
+    document.getElementById('refreshBtn').addEventListener('click', () => loadDashboard(true));
+
+    function setStatus(kind, text) {
+      statusDotEl.className = 'status-dot ' + kind;
+      statusTextEl.textContent = text;
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseNumeric(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+      const cleaned = String(val == null ? '' : val)
+        .replace(/[\s\u00a0\u202f%]/g, '')
+        .replace(',', '.');
+      if (!cleaned || !/^-?\d+(?:\.\d+)?$/.test(cleaned)) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseRatioOrPercent(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        return val > 1 ? val / 100 : val;
+      }
+      const str = String(val).trim();
+      const hasPercent = str.includes('%');
+      const num = parseNumeric(str);
+      if (num === null) return null;
+      if (hasPercent || num > 1) return num / 100;
+      return num;
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(num);
+    }
+
+    function formatPercentFromRatio(ratio) {
+      if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return '—';
+      return (ratio * 100).toFixed(1).replace('.', ',') + '%';
+    }
+
+    function cleanPerformanceSummary(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const students = Number(raw.students);
+      const groups = Number(raw.groups);
+      const knowledgeQuality = raw.knowledgeQuality == null ? null : Number(raw.knowledgeQuality);
+      const attendance = raw.attendance == null ? null : Number(raw.attendance);
+      if (
+        !Number.isFinite(students) || students < 0 ||
+        !Number.isFinite(groups) || groups < 0 ||
+        [knowledgeQuality, attendance].some(x => x !== null && (!Number.isFinite(x) || x < 0 || x > 1))
+      ) return null;
+      return { students, groups, knowledgeQuality, attendance };
+    }
+
+    function fetchJsonp(url, timeoutMs = 20000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'ic_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          reject(new Error('Таймаут соединения с сервером.'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Ошибка сети при загрузке данных.'));
+        };
+
+        const sep = url.indexOf('?') >= 0 ? '&' : '?';
+        script.src = url + sep + 'callback=' + encodeURIComponent(cbName) + '&_t=' + Date.now();
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadDashboard(isManual = false) {
+      setStatus('warn', isManual ? 'Обновление…' : 'Загрузка…');
+      try {
+        const data = await fetchJsonp(DATA_ENDPOINT);
+        if (!data || typeof data !== 'object' || !Array.isArray(data.sections)) {
+          throw new Error('Некорректный ответ сервера.');
+        }
+        state.payload = data;
+        if (!data.sections.some(s => s.id === state.activeSectionId)) {
+          state.activeSectionId = data.sections[0]?.id || 'Q';
+        }
+        const timeStr = data.generatedAt
+          ? new Date(data.generatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+          : 'Актуально';
+        setStatus(data.ok === false || data.partial ? 'warn' : 'ok', timeStr);
+        renderAll();
+      } catch (err) {
+        setStatus('err', 'Ошибка');
+        alertsEl.innerHTML = `<div class="alert">${escapeHtml(err?.message || String(err))}</div>`;
+      }
+    }
+
+    function getSectionLinks(sec) {
+      const baseLinks = Array.isArray(sec.links) ? [...sec.links] : [];
+      if (sec.id === 'D' && !baseLinks.some(l => l.url === VACANT_URL)) {
+        baseLinks.push({
+          label: 'Вакансии в группах',
+          url: VACANT_URL
+        });
+      }
+      return baseLinks;
+    }
+
+    function renderAll() {
+      const payload = state.payload;
+      if (!payload) return;
+
+      renderNav(payload.sections);
+
+      const errSections = (payload.sections || []).filter(s => s.status === 'error' && s.error);
+      alertsEl.innerHTML = errSections.length
+        ? `<div class="alert">${errSections.map(s => `<div><b>${escapeHtml(s.title)}:</b> ${escapeHtml(s.error)}</div>`).join('')}</div>`
+        : '';
+
+      const activeSec = payload.sections.find(s => s.id === state.activeSectionId);
+      contentEl.innerHTML = activeSec ? renderSection(activeSec) : '';
+    }
+
+    function renderNav(sections) {
+      navEl.innerHTML = sections.map(sec => {
+        const isActive = sec.id === state.activeSectionId;
+        return `
+          <button
+            type="button"
+            class="nav-tab ${isActive ? 'active' : ''}"
+            style="--accent: ${escapeHtml(sec.color || '#3b82f6')}"
+            data-section-id="${escapeHtml(sec.id)}"
+          >
+            <div class="nav-badge">${escapeHtml(sec.letter || sec.id)}</div>
+            <div class="nav-title">${escapeHtml(sec.title)}</div>
+          </button>
+        `;
+      }).join('');
+
+      navEl.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSectionId = btn.getAttribute('data-section-id');
+          renderAll();
+        });
+      });
+    }
+
+    function renderSection(sec) {
+      const links = getSectionLinks(sec);
+      const linksHtml = links.map(l =>
+        `<a class="chip-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+      ).join('');
+
+      const sheets = Array.isArray(sec.sheets) ? sec.sheets : [];
+
+      return `
+        <div>
+          <div class="section-head">
+            <div class="section-title-group">
+              <h2>${escapeHtml(sec.title)}</h2>
+            </div>
+            ${linksHtml ? `<div class="links-group">${linksHtml}</div>` : ''}
+          </div>
+          ${renderSectionKpis(sec, sheets)}
+          ${renderSectionCharts(sec.charts || [])}
+          <div class="tables-list">
+            ${sheets.map(sh => renderSheetCard(sec.id, sh)).join('') || '<div class="empty">Нет данных</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSectionKpis(sec, sheets) {
+      if (sec.id === 'Q') {
+        let totalStudents = 0, totalGroups = 0, qWeight = 0, qSum = 0, aWeight = 0, aSum = 0;
+
+        sheets.forEach(sh => {
+          const ps = cleanPerformanceSummary(sh.performanceSummary);
+          if (!ps) return;
+          totalStudents += ps.students;
+          totalGroups += ps.groups;
+          if (ps.knowledgeQuality !== null && ps.students > 0) {
+            qWeight += ps.students;
+            qSum += ps.students * ps.knowledgeQuality;
+          }
+          if (ps.attendance !== null && ps.students > 0) {
+            aWeight += ps.students;
+            aSum += ps.students * ps.attendance;
+          }
+        });
+
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Групп в отчётах</div><div class="kpi-value">${formatNumber(totalGroups)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Студентов</div><div class="kpi-value">${formatNumber(totalStudents)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Качество знаний</div><div class="kpi-value">${formatPercentFromRatio(qWeight > 0 ? qSum / qWeight : null)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Успеваемость</div><div class="kpi-value">${formatPercentFromRatio(aWeight > 0 ? aSum / aWeight : null)}</div></div>
+          </div>
+        `;
+      }
+
+      if (sec.id === 'D') {
+        const contingentSheet = sheets.find(s => s.title === 'Контингент');
+        let contingentTotal = 0;
+        if (contingentSheet && Array.isArray(contingentSheet.rows)) {
+          contingentSheet.rows.forEach(r => {
+            for (let i = 1; i <= 4; i++) {
+              const n = parseNumeric(r[i]);
+              if (n !== null) contingentTotal += n;
+            }
+          });
+        }
+
+        const targetSheet = sheets.find(s => s.title === 'Целевое обучение');
+        let targetTotal = 0;
+        if (targetSheet && Array.isArray(targetSheet.rows)) {
+          targetSheet.rows.forEach(r => {
+            const n = parseNumeric(r[3]);
+            if (n !== null) targetTotal += n;
+          });
+        }
+
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Общий контингент</div><div class="kpi-value">${formatNumber(contingentTotal)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Целевое обучение</div><div class="kpi-value">${formatNumber(targetTotal)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Доля целевиков</div><div class="kpi-value">${contingentTotal > 0 ? formatPercentFromRatio(targetTotal / contingentTotal) : '—'}</div></div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderSectionCharts(charts) {
+      if (!charts || !charts.length) return '';
+      return `<div class="charts-grid">${charts.map(renderPieChartCard).join('')}</div>`;
+    }
+
+    function renderPieChartCard(chart) {
+      const items = Array.isArray(chart.items) ? chart.items : [];
+      const total = items.reduce((sum, it) => sum + (Number(it.value) || 0), 0);
+      const unit = chart.unit || '';
+
+      if (chart.error || !items.length || total <= 0) {
+        return `
+          <div class="chart-card">
+            <div class="chart-title">${escapeHtml(chart.title)}</div>
+            <div class="empty">${escapeHtml(chart.error || 'Нет данных')}</div>
+          </div>
+        `;
+      }
+
+      const cx = 120, cy = 120, r = 104, innerR = 64;
+      let currentAngle = -Math.PI / 2;
+      const slices = [];
+      const legendRows = [];
+
+      items.forEach((item, idx) => {
+        const val = Number(item.value) || 0;
+        const share = val / total;
+        const angle = share * Math.PI * 2;
+        const color = PALETTE[idx % PALETTE.length];
+
+        if (val > 0) {
+          if (items.length === 1 || share >= 0.9999) {
+            slices.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"><title>${escapeHtml(item.label)}: ${formatNumber(val)}</title></circle>`);
+          } else {
+            const x1 = cx + r * Math.cos(currentAngle);
+            const y1 = cy + r * Math.sin(currentAngle);
+            const nextAngle = currentAngle + angle;
+            const x2 = cx + r * Math.cos(nextAngle);
+            const y2 = cy + r * Math.sin(nextAngle);
+            const largeArc = angle > Math.PI ? 1 : 0;
+            const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+            slices.push(`<path d="${d}" fill="${color}" stroke="#ffffff" stroke-width="2.5"><title>${escapeHtml(item.label)}: ${formatNumber(val)}</title></path>`);
+            currentAngle = nextAngle;
+          }
+        }
+
+        legendRows.push(`
+          <div class="legend-row">
+            <div class="legend-label">
+              <span class="legend-dot" style="background:${color}"></span>
+              <span class="legend-text" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span>
+            </div>
+            <span class="legend-num">${formatNumber(val)} · ${(share * 100).toFixed(0)}%</span>
+          </div>
+        `);
+      });
+
+      return `
+        <div class="chart-card">
+          <div class="chart-title">${escapeHtml(chart.title)}</div>
+          <div class="pie-layout">
+            <svg class="pie-svg" viewBox="0 0 240 240">
+              ${slices.join('')}
+              <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="#ffffff" />
+              <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${formatNumber(total)}</text>
+              ${unit ? `<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="13" font-weight="500" fill="#475569">${escapeHtml(unit)}</text>` : ''}
+            </svg>
+            <div class="legend">${legendRows.join('')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function isPerformanceSheet(sectionId, sheet) {
+      if (sectionId === 'Q' && (sheet.performanceSummary || /успеваем|качество/i.test(sheet.title || ''))) {
+        return true;
+      }
+      const cols = (sheet.columns || []).map(c => String(c).toLowerCase());
+      return cols.some(c => c.includes('качество') || c.includes('успеваем'));
+    }
+
+    function renderPerformanceTable(sheet) {
+      const cols = Array.isArray(sheet.columns) && sheet.columns.length
+        ? sheet.columns
+        : ['Группа', 'Студентов', 'Качество знаний', 'Успеваемость'];
+      const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
+
+      const qIdx = cols.findIndex(c => /качеств/i.test(String(c)));
+      const aIdx = cols.findIndex(c => /успеваем/i.test(String(c)));
+      const sIdx = cols.findIndex(c => /студент|чел|кол-во/i.test(String(c)));
+
+      const headHtml = cols.map((col, idx) =>
+        `<th class="${idx > 0 ? 'num' : ''}">${escapeHtml(col)}</th>`
+      ).join('');
+
+      let totalStudents = 0, qWeight = 0, qSum = 0, aWeight = 0, aSum = 0;
+
+      const bodyHtml = rows.length
+        ? rows.map(row => {
+            const studCount = sIdx >= 0 ? (parseNumeric(row[sIdx]) ?? 1) : 1;
+            if (sIdx >= 0) {
+              const sVal = parseNumeric(row[sIdx]);
+              if (sVal !== null) totalStudents += sVal;
+            }
+
+            const qRatio = qIdx >= 0 ? parseRatioOrPercent(row[qIdx]) : null;
+            const aRatio = aIdx >= 0 ? parseRatioOrPercent(row[aIdx]) : null;
+
+            if (qRatio !== null && studCount > 0) {
+              qWeight += studCount;
+              qSum += qRatio * studCount;
+            }
+            if (aRatio !== null && studCount > 0) {
+              aWeight += studCount;
+              aSum += aRatio * studCount;
+            }
+
+            return `
+              <tr>
+                ${cols.map((_, cIdx) => {
+                  const rawVal = row[cIdx] != null ? row[cIdx] : '';
+                  if (cIdx === 0) {
+                    return `<td><b>${escapeHtml(rawVal)}</b></td>`;
+                  }
+                  if (cIdx === qIdx || cIdx === aIdx) {
+                    const ratio = parseRatioOrPercent(rawVal);
+                    if (ratio === null) return `<td class="num">${escapeHtml(rawVal || '—')}</td>`;
+                    const pct = ratio * 100;
+                    const cls = pct >= 70 ? 'good' : pct >= 50 ? 'mid' : '';
+                    return `<td class="num"><span class="pill-metric ${cls}">${formatPercentFromRatio(ratio)}</span></td>`;
+                  }
+                  const num = parseNumeric(rawVal);
+                  return `<td class="num">${num !== null ? formatNumber(num) : escapeHtml(rawVal)}</td>`;
+                }).join('')}
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="${cols.length}" class="empty">Данные об успеваемости отсутствуют</td></tr>`;
+
+      const ps = cleanPerformanceSummary(sheet.performanceSummary);
+      const avgQ = ps?.knowledgeQuality ?? (qWeight > 0 ? qSum / qWeight : null);
+      const avgA = ps?.attendance ?? (aWeight > 0 ? aSum / aWeight : null);
+      const sumStudents = ps?.students || totalStudents;
+
+      const summaryRowHtml = rows.length ? `
+        <tr class="summary-row">
+          ${cols.map((_, cIdx) => {
+            if (cIdx === 0) return `<td>Итого / среднее</td>`;
+            if (cIdx === sIdx) return `<td class="num">${formatNumber(sumStudents)}</td>`;
+            if (cIdx === qIdx) return `<td class="num">${formatPercentFromRatio(avgQ)}</td>`;
+            if (cIdx === aIdx) return `<td class="num">${formatPercentFromRatio(avgA)}</td>`;
+            return `<td class="num">—</td>`;
+          }).join('')}
+        </tr>
+      ` : '';
+
+      return `
+        <div class="table-card">
+          <div class="table-top">
+            <div class="table-title">${escapeHtml(sheet.title)}</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${headHtml}</tr></thead>
+              <tbody>${bodyHtml}${summaryRowHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSheetCard(sectionId, sheet) {
+      if (isPerformanceSheet(sectionId, sheet)) {
+        return renderPerformanceTable(sheet);
+      }
+
+      const cols = sheet.columns || [];
+      const allRows = Array.isArray(sheet.rows) ? sheet.rows : [];
+
+      const headHtml = cols.map((col, idx) =>
+        `<th class="${idx > 0 ? 'num' : ''}">${escapeHtml(col)}</th>`
+      ).join('');
+
+      const bodyHtml = allRows.length
+        ? allRows.map(row => `
+            <tr>
+              ${cols.map((_, cIdx) => {
+                const val = row[cIdx] != null ? row[cIdx] : '';
+                const isNum = cIdx > 0 && parseNumeric(val) !== null;
+                return `<td class="${isNum ? 'num' : ''}">${escapeHtml(val)}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')
+        : `<tr><td colspan="${Math.max(1, cols.length)}" class="empty">Нет данных</td></tr>`;
+
+      return `
+        <div class="table-card">
+          <div class="table-top">
+            <div class="table-title">${escapeHtml(sheet.title)}</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${headHtml}</tr></thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    loadDashboard(false);
+  </script>
+</body>
+</html>
